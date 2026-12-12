@@ -1,13 +1,5 @@
 
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-
-client = TestClient(app)
-
-
-def test_register_user_success():
+def test_register_user_success(client):
     response = client.post(
         "/api/auth/register",
         json={
@@ -28,7 +20,7 @@ def test_register_user_success():
     assert "password" not in data
 
 
-def test_register_duplicate_email():
+def test_register_duplicate_email(client):
     payload = {
         "name": "Reena",
         "email": "duplicate@example.com",
@@ -49,7 +41,7 @@ def test_register_duplicate_email():
     assert second_response.status_code == 409
 
 
-def test_register_invalid_email():
+def test_register_invalid_email(client):
     response = client.post(
         "/api/auth/register",
         json={
@@ -62,7 +54,7 @@ def test_register_invalid_email():
     assert response.status_code == 422
 
 
-def test_register_short_password():
+def test_register_short_password(client):
     response = client.post(
         "/api/auth/register",
         json={
