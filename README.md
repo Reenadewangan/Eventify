@@ -492,6 +492,6 @@ Potential future enhancements include:
 
 **Developer:** Reena Dewangan
 
-**GitHub:** <YOUR_GITHUB_PROFILE_URL>
+**GitHub:** <https://github.com/Reenadewangan>
 
 ---
