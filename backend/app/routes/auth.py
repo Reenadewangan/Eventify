@@ -1,11 +1,13 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.database.connection import get_db
-from app.schemas.user import UserCreate, UserResponse
-from app.services.auth_service import register_user
+from app.schemas.user import UserCreate, UserResponse, UserLogin, TokenResponse
+from app.services.auth_service import register_user, login_user
 
 router = APIRouter(
     prefix="/api/auth",
@@ -31,14 +33,18 @@ def register(
         )
 
     return user
-from app.schemas.user import UserLogin, TokenResponse
-from app.services.auth_service import login_user
+
 
 @router.post("/login", response_model=TokenResponse)
 def login(
-    user_data: UserLogin,
+    form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
+    user_data = UserLogin(
+        email=form_data.username,
+        password=form_data.password
+    )
+
     token = login_user(db, user_data)
 
     if token is None:
@@ -49,6 +55,8 @@ def login(
         )
 
     return token
+
+
 @router.get("/me", response_model=UserResponse)
 def get_profile(
     current_user: User = Depends(get_current_user)
