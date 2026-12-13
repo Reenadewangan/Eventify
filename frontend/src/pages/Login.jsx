@@ -25,7 +25,7 @@ function Login() {
     try {
       await login(email, password);
 
-      navigate(location.state?.from || "/events", {
+      navigate(location.state?.from || "/", {
         replace: true,
       });
     } catch (err) {
@@ -39,12 +39,10 @@ function Login() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
-
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
 
         <Link to="/" className="flex justify-center items-center gap-2 mb-8">
           <CalendarDays className="text-indigo-600" size={32} />
-
           <span className="text-2xl font-bold text-indigo-600">
             Eventify.
           </span>
