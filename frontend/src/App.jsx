@@ -10,6 +10,7 @@ import Events from "./pages/Events";
 import EventDetails from "./pages/EventDetails";
 import Booking from "./pages/Booking";
 import MyBookings from "./pages/MyBookings";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
     return (
@@ -19,7 +20,7 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
-
+                    <Route path="/admin" element={<AdminDashboard />} />  
                     <Route path="/events" element={<Events />} />
                     <Route
                         path="/events/:eventId"
@@ -30,7 +31,10 @@ function App() {
                         path="/book/:eventId"
                         element={<Booking />}
                     />
-
+                    <Route
+                        path="/admin"
+                        element={<AdminDashboard />}
+                    />
                     <Route
                         path="/my-bookings"
                         element={<MyBookings />}

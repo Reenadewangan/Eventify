@@ -1,9 +1,25 @@
 
 import { useEffect, useState } from "react";
-import { Search, MapPin, CalendarDays, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  Search,
+  MapPin,
+  CalendarDays,
+  ArrowRight,
+  LayoutDashboard,
+} from "lucide-react";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Home() {
+  const navigate = useNavigate();
+
+  const {
+    isAuthenticated,
+    isAdmin,
+    loading: authLoading,
+  } = useAuth();
+
   const [events, setEvents] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -36,8 +52,8 @@ function Home() {
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
-      event.title.toLowerCase().includes(search.toLowerCase()) ||
-      event.location.toLowerCase().includes(search.toLowerCase());
+      (event.title || "").toLowerCase().includes(search.toLowerCase()) ||
+      (event.location || "").toLowerCase().includes(search.toLowerCase());
 
     const matchesCategory =
       category === "All" || event.category === category;
@@ -52,25 +68,57 @@ function Home() {
       <nav className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
 
-          <h1 className="text-2xl font-bold text-indigo-600">
+          <h1
+            onClick={() => navigate("/")}
+            className="text-2xl font-bold text-indigo-600 cursor-pointer"
+          >
             Eventify.
           </h1>
 
           <div className="hidden md:flex gap-8 text-slate-600">
-            <a href="/" className="hover:text-indigo-600">Home</a>
-            <a href="#events" className="hover:text-indigo-600">Explore Events</a>
-          </div>
-
-          <div className="flex gap-3">
-            <button className="px-5 py-2 text-slate-700">
-              Login
+            <button
+              onClick={() => navigate("/")}
+              className="hover:text-indigo-600"
+            >
+              Home
             </button>
 
-            <button className="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
-              Sign Up
-            </button>
+            <a href="#events" className="hover:text-indigo-600">
+              Explore Events
+            </a>
           </div>
 
+          <div className="flex gap-3 items-center">
+
+            {!authLoading && isAuthenticated && isAdmin && (
+              <button
+                onClick={() => navigate("/admin")}
+                className="flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+              >
+                <LayoutDashboard size={18} />
+                Admin Dashboard
+              </button>
+            )}
+
+            {!authLoading && !isAuthenticated && (
+              <>
+                <button
+                  onClick={() => navigate("/login")}
+                  className="px-5 py-2 text-slate-700 hover:text-indigo-600"
+                >
+                  Login
+                </button>
+
+                <button
+                  onClick={() => navigate("/register")}
+                  className="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
+
+          </div>
         </div>
       </nav>
 
@@ -108,7 +156,7 @@ function Home() {
 
             <button
               onClick={() =>
-                document.getElementById("events").scrollIntoView({
+                document.getElementById("events")?.scrollIntoView({
                   behavior: "smooth",
                 })
               }
@@ -125,7 +173,6 @@ function Home() {
       <section id="events" className="max-w-7xl mx-auto px-6 py-16">
 
         <div className="flex flex-col md:flex-row justify-between gap-5 mb-8">
-
           <div>
             <p className="text-indigo-600 font-semibold text-sm">
               EXPLORE
@@ -139,7 +186,6 @@ function Home() {
               Find events that match your interests.
             </p>
           </div>
-
         </div>
 
         {/* Categories */}
@@ -167,16 +213,15 @@ function Home() {
             <h3 className="text-xl font-semibold text-slate-800">
               No events found
             </h3>
+
             <p className="text-slate-500 mt-2">
               Try another search or category.
             </p>
           </div>
         ) : (
-
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
 
             {filteredEvents.map((event) => (
-
               <div
                 key={event.id}
                 className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition"
@@ -217,16 +262,17 @@ function Home() {
                       </p>
                     </div>
 
-                    <button className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+                    <button
+                      onClick={() => navigate(`/events/${event.id}`)}
+                      className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
+                    >
                       View Details
                       <ArrowRight size={16} />
                     </button>
 
                   </div>
-
                 </div>
               </div>
-
             ))}
 
           </div>
@@ -237,9 +283,11 @@ function Home() {
       {/* Footer */}
       <footer className="bg-slate-900 text-slate-300 py-8 text-center">
         <h2 className="text-xl font-bold text-white">Eventify.</h2>
+
         <p className="mt-2 text-sm">
           Discover Events. Book Experiences.
         </p>
+
         <p className="mt-4 text-xs text-slate-500">
           © 2026 Eventify. All rights reserved.
         </p>
