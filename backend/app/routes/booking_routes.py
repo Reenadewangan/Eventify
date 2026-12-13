@@ -42,12 +42,20 @@ def book_tickets(
         )
 
     # 3. Check whether event has already passed
-    if event.event_date <= datetime.now(timezone.utc):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot book tickets for a past event"
-        )
+    # Normalize event date to UTC
+    event_date = event.event_date
 
+    if event_date.tzinfo is None:
+        event_date = event_date.replace(tzinfo=timezone.utc)
+    else:
+        event_date = event_date.astimezone(timezone.utc)
+
+    # Check whether event has already passed
+    if event_date <= datetime.now(timezone.utc):
+        raise HTTPException(
+          status_code=status.HTTP_400_BAD_REQUEST,
+          detail="Cannot book tickets for a past event"
+       )
     # 4. Check ticket availability
     if booking_data.tickets > event.available_tickets:
         raise HTTPException(
